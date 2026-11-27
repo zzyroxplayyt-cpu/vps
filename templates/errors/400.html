@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}400 - Bad Request - {{ panel_name }}{% endblock %}
+
+{% block header_title %}Bad Request{% endblock %}
+
+{% block content %}
+<style>
+    @keyframes errShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-10deg); } 40% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
+    @keyframes errGlow { 0%,100% { text-shadow: 0 0 10px rgba(var(--z1-rgb),0.4); } 50% { text-shadow: 0 0 34px rgba(var(--z3-rgb),0.8); } }
+    @keyframes errShine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    .err-icon { font-size: 4.5rem; margin-bottom: 1.2rem; color: #ef4444; display: inline-block; animation: errShake 2.6s ease-in-out infinite; transform-origin: 50% 20%; }
+    .err-code { font-size: 4.5rem; font-weight: 800; line-height: 1; margin-bottom: 0.5rem;
+        background: linear-gradient(90deg, var(--zl), var(--z2), var(--z3), var(--zl)); background-size: 200% 100%;
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        animation: errShine 4s linear infinite, errGlow 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .err-icon, .err-code { animation: none !important; } }
+</style>
+<div style="min-height: 60vh; display: flex; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 500px; width: 100%; text-align: center;">
+        <div class="card-body" style="padding: 3rem;">
+            <i class="fas fa-circle-exclamation err-icon"></i>
+            <h1 class="err-code">400</h1>
+            <h2 style="margin-bottom: 1rem;">Bad Request</h2>
+            <p class="text-muted" style="margin-bottom: 2rem;">
+                The request could not be understood. Please go back and try again.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="javascript:history.back()" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Go Back
+                </a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary"><i class="fas fa-home"></i> Dashboard</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

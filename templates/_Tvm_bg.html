@@ -1,0 +1,26 @@
+{# TVM animated background: video + floating glow orbs + animated top line. Include right after <body>. #}
+<style>
+    @keyframes TvmBgFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes TvmBgLine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    @keyframes TvmBgOrb1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(70px,50px) scale(1.2); } }
+    @keyframes TvmBgOrb2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-80px,-40px) scale(1.15); } }
+    @keyframes TvmBgOrb3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-70px) scale(1.25); } }
+    .Tvm-bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.55; pointer-events: none; }
+    .Tvm-bg-orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.28; pointer-events: none; z-index: -1; }
+    .Tvm-bg-orb.o1 { width: 300px; height: 300px; background: var(--z1); top: 6%; left: 6%; animation: TvmBgOrb1 12s ease-in-out infinite; }
+    .Tvm-bg-orb.o2 { width: 340px; height: 340px; background: var(--z2); bottom: 2%; right: 5%; animation: TvmBgOrb2 14s ease-in-out infinite; }
+    .Tvm-bg-orb.o3 { width: 240px; height: 240px; background: var(--z3); top: 45%; left: 55%; animation: TvmBgOrb3 16s ease-in-out infinite; }
+    .Tvm-bg-line { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 3000; pointer-events: none;
+        background: linear-gradient(90deg, var(--z1), var(--z2), var(--z3), #10b981, var(--z1)); background-size: 200% 100%; animation: TvmBgLine 4s linear infinite; }
+    body > *:not(.Tvm-bg-layer):not(script):not(style) { animation: TvmBgFadeUp 0.7s ease backwards; }
+    @media (prefers-reduced-motion: reduce) { .Tvm-bg-layer, body > * { animation: none !important; } }
+</style>
+{% if get_setting('video_background_enabled', '1') == '1' and get_setting('video_background_url', '') %}
+<video autoplay muted loop playsinline class="Tvm-bg-layer Tvm-bg-video">
+    <source src="{{ get_setting('video_background_url', '') }}" type="video/mp4">
+</video>
+{% endif %}
+<span class="Tvm-bg-layer Tvm-bg-orb o1"></span>
+<span class="Tvm-bg-layer Tvm-bg-orb o2"></span>
+<span class="Tvm-bg-layer Tvm-bg-orb o3"></span>
+<span class="Tvm-bg-layer Tvm-bg-line"></span>

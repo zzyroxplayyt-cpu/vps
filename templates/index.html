@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07110d">
+<title>{{ panel_name }} — VPS Command Center</title>
+<link rel="icon" type="image/x-icon" href="{{ get_setting('favicon', '/static/img/favicon.ico') }}">
+<link rel="apple-touch-icon" href="{{ get_setting('header_icon', '/static/img/icon.svg') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07110d;--gold:#ef4444;--gold2:#fca5a5;--cream:#f5ecd2;--green:#2dd4a0;--muted:#8da596;--line:rgba(239,68,68,.28)}
+html,body{min-height:100%;background:var(--bg);color:var(--cream);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(900px 500px at 15% -5%,rgba(239,68,68,.13),transparent 60%),radial-gradient(800px 600px at 100% 40%,rgba(45,212,160,.10),transparent 60%),linear-gradient(180deg,#0b1b14,#06100b 70%);padding-bottom:env(safe-area-inset-bottom,0)}
+#pt{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0)) 16px 40px}
+a{color:inherit;text-decoration:none}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(18,42,33,.78),rgba(10,26,20,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#fca5a5,#e89f23);display:grid;place-items:center;color:#1a1204;font-size:1.1rem;box-shadow:0 0 18px rgba(239,68,68,.4);flex:none}
+.brand{font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-size:clamp(.9rem,4.2vw,1.2rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-weight:700;border-radius:14px;padding:.8rem 1.1rem;font-size:.95rem;white-space:nowrap;transition:transform .15s,box-shadow .2s,background .2s;cursor:pointer;border:1px solid transparent}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,#f87171,#dc2626);color:#ffffff;box-shadow:0 0 0 rgba(239,68,68,0)}
+.btn.gold:hover{box-shadow:0 0 28px rgba(239,68,68,.45)}
+.btn.ghost{border-color:rgba(239,68,68,.35);color:var(--gold2);background:rgba(10,26,20,.4)}
+.btn.ghost:hover{background:rgba(239,68,68,.1)}
+.nav .btn{padding:.6rem .9rem;font-size:.85rem}
+@media(max-width:440px){.hs{display:none}.nav{gap:8px}.nav .btn{padding:.6rem .8rem}.brand{font-size:.92rem;letter-spacing:.1em}}
+.hero{display:grid;gap:1.6rem;margin-top:1.4rem;grid-template-areas:"term" "copy"}
+@media(min-width:920px){.hero{grid-template-columns:1.05fr .95fr;grid-template-areas:"copy term";align-items:center;gap:3rem;margin-top:3rem;min-height:70vh}}
+.term{grid-area:term;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(16,38,30,.85),rgba(9,24,18,.9));box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 40px rgba(239,68,68,.06)}
+.tbar{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid rgba(239,68,68,.15)}
+.tbar i{width:13px;height:13px;border-radius:50%}.tbar i:nth-child(1){background:#ef4444}.tbar i:nth-child(2){background:#eab308}.tbar i:nth-child(3){background:#22c55e}
+.tbar em{margin-left:auto;font-style:normal;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tbody{padding:18px 16px 12px;font-family:'JetBrains Mono',monospace;font-size:.82rem}
+.prompt{color:var(--green)}.prompt b{color:var(--gold2);font-weight:500}
+.cur{display:inline-block;width:10px;height:18px;background:var(--gold);vertical-align:-3px;margin-left:4px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.out{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(4,12,9,.7);border-radius:6px;line-height:2;color:#a9c0b2}
+.out div{opacity:0;transform:translateX(-6px);animation:ln .5s ease forwards}
+.out div:nth-child(1){animation-delay:.5s}.out div:nth-child(2){animation-delay:1.3s}.out div:nth-child(3){animation-delay:2.1s}.out div:nth-child(4){animation-delay:2.9s}
+@keyframes ln{to{opacity:1;transform:none}}
+.out i{color:var(--green);margin-right:10px}
+.tfoot{display:flex;justify-content:space-between;gap:10px;padding:12px 16px 16px;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#6f8a7b}
+.tfoot span{display:inline-flex;align-items:center;gap:7px}.tfoot i{color:#a38a4a}
+#lv.on{color:var(--green)}
+.copy{grid-area:copy}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:.5rem 1rem;border:1px solid var(--line);border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);background:rgba(239,68,68,.06)}
+h1{font-family:'Orbitron',sans-serif;font-weight:800;text-transform:uppercase;line-height:1.06;letter-spacing:.015em;font-size:clamp(1.75rem,8.4vw,4rem);margin:1.1rem 0 1.1rem}
+h1 .g{display:block;background:linear-gradient(90deg,#fca5a5,#e89f23);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;overflow-wrap:anywhere}
+.lead{color:#a9bfb1;line-height:1.7;font-size:1.05rem;max-width:560px}
+.cta{display:grid;gap:12px;margin-top:1.8rem;max-width:560px}
+@media(min-width:560px){.cta{grid-template-columns:1fr 1fr}}
+.cta .btn{padding:1.05rem 1.2rem;font-size:1.02rem;border-radius:14px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:1.8rem;color:#8da596;font-size:.88rem}
+.facts span{display:inline-flex;align-items:center;gap:8px}.facts i{color:var(--green)}.facts .dot{color:#41584b}
+.sec{margin-top:3.2rem}
+.sec h2{font-family:'Orbitron',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1.15rem,4.4vw,1.7rem);margin-bottom:.4rem}
+.sec h2 b{color:var(--gold)}
+.sec>p{color:#8da596;margin-bottom:1.4rem}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:620px){.grid{grid-template-columns:repeat(2,1fr)}}@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
+.f{border:1px solid rgba(239,68,68,.2);border-radius:16px;padding:1.2rem;background:linear-gradient(180deg,rgba(15,36,28,.7),rgba(8,22,16,.75));transition:transform .2s,border-color .2s,box-shadow .2s}
+.f:hover{transform:translateY(-3px);border-color:rgba(239,68,68,.55);box-shadow:0 12px 30px rgba(239,68,68,.1)}
+.f i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:.8rem;background:rgba(239,68,68,.12);color:var(--gold);border:1px solid rgba(239,68,68,.3)}
+.f h3{font-size:1rem;margin-bottom:.35rem;color:var(--cream)}.f p{font-size:.88rem;line-height:1.55;color:#8da596}
+.foot{margin-top:3rem;text-align:center;color:#5f7a6b;font-size:.78rem;font-family:'JetBrains Mono',monospace}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.out div{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="pt" aria-hidden="true"></canvas>
+<div class="page">
+  <header class="nav">
+    <div class="mark"><i class="fas fa-terminal"></i></div>
+    <div class="brand">{{ panel_name }}</div>
+    <div class="sp"></div>
+    {% if get_setting('registration_enabled', '1') == '1' %}<a href="{{ url_for('register') }}" class="btn ghost" aria-label="Register"><i class="fas fa-user-plus"></i><span class="hs"> Register</span></a>{% endif %}
+    <a href="{{ url_for('login') }}" class="btn gold"><i class="fas fa-right-to-bracket"></i> Sign&nbsp;In</a>
+  </header>
+
+  <main class="hero">
+    <section class="term" aria-hidden="true">
+      <div class="tbar"><i></i><i></i><i></i><em><i class="fas fa-shield-halved" style="width:auto;height:auto;background:none;margin-right:6px"></i>Secure connection</em></div>
+      <div class="tbody">
+        <div class="prompt">root@Tvm:~$ <b>./deploy --production</b><span class="cur"></span></div>
+        <div class="out">
+          <div><i class="fas fa-check"></i>Authenticated · 2FA ready</div>
+          <div><i class="fas fa-check"></i>Provisioning VPS instance...</div>
+          <div><i class="fas fa-check"></i>Configuring network &amp; ports</div>
+          <div><i class="fas fa-check"></i>{{ panel_name }} ready</div>
+        </div>
+      </div>
+      <div class="tfoot"><span><i class="fas fa-microchip"></i><b id="lv" style="font-weight:500">LXC native</b></span><span><i class="fas fa-globe"></i>Multi-node</span></div>
+    </section>
+
+    <section class="copy">
+      <div class="badge"><i class="fas fa-crown"></i> VPS Command Center</div>
+      <h1><span class="g">{{ panel_name }}</span>Total Server Command</h1>
+      <p class="lead">Powerful VPS management with real-time monitoring, console and file access, and hardened security, all from a single command center.</p>
+      <div class="cta">
+        <a href="{{ url_for('login') }}" class="btn gold"><i class="fas fa-right-to-bracket"></i> Access Panel</a>
+        {% if get_setting('registration_enabled', '1') == '1' %}<a href="{{ url_for('register') }}" class="btn ghost"><i class="fas fa-circle-plus"></i> Deploy Now</a>{% endif %}
+      </div>
+      <div class="facts"><span><i class="fas fa-server"></i> LXC Native</span><span class="dot">•</span><span><i class="fas fa-cloud"></i> Multi-Node</span><span class="dot">•</span><span><i class="fas fa-shield-halved"></i> 2FA Secure</span></div>
+    </section>
+  </main>
+
+  <section class="sec">
+    <h2>Why <b>{{ panel_name }}</b></h2>
+    <p>Everything you need to run and manage your servers.</p>
+    <div class="grid">
+      <div class="f"><i class="fas fa-bolt"></i><h3>Instant LXC Deploy</h3><p>Spin up containers in seconds with your choice of OS, and reinstall any time.</p></div>
+      <div class="f"><i class="fas fa-chart-line"></i><h3>Live Monitoring</h3><p>Real-time CPU, RAM, disk and bandwidth graphs with history.</p></div>
+      <div class="f"><i class="fas fa-terminal"></i><h3>Web Console &amp; SSH</h3><p>A terminal in your browser, or grab SSH details. No extra tools.</p></div>
+      <div class="f"><i class="fas fa-folder-open"></i><h3>File Manager</h3><p>Browse, upload, edit, compress and search files right from the panel.</p></div>
+      <div class="f"><i class="fas fa-network-wired"></i><h3>Port Forwarding</h3><p>Map TCP and UDP ports in a few taps with a clear quota system.</p></div>
+      <div class="f"><i class="fas fa-camera"></i><h3>Snapshots</h3><p>Create, restore and download snapshots so a bad change is never a disaster.</p></div>
+    </div>
+  </section>
+
+  <div class="foot">&copy; {{ panel_name }}</div>
+</div>
+
+<script>
+(function(){
+  /* red floating particles */
+  var c=document.getElementById('pt'),x=c.getContext('2d'),W,H,P=[],dpr=Math.min(window.devicePixelRatio||1,1.5),raf;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.min(55,Math.floor(W*H/17000));P=[];for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,v:.08+Math.random()*.28,p:Math.random()*6.28});}
+  function draw(t){x.clearRect(0,0,W,H);
+    for(var i=0;i<P.length;i++){var q=P[i];q.y-=q.v;q.x+=Math.sin(t/2000+q.p)*.15;if(q.y<-6){q.y=H+6;q.x=Math.random()*W}
+      x.fillStyle='rgba(239,68,68,'+(.18+.35*(.5+.5*Math.sin(t/900+q.p)))+')';x.beginPath();x.arc(q.x,q.y,q.r,0,6.283);x.fill();}
+    if(!reduce)raf=requestAnimationFrame(draw);}
+  size();addEventListener('resize',size);raf=requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange',function(){cancelAnimationFrame(raf);if(!document.hidden&&!reduce)raf=requestAnimationFrame(draw)});
+
+  /* live host pulse in the terminal footer (falls back to static text) */
+  var lv=document.getElementById('lv');
+  function poll(){fetch('/api/public/pulse',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.success){lv.textContent='CPU '+d.cpu+'% · RAM '+d.ram+'%';lv.classList.add('on')}
+  }).catch(function(){})}
+  poll();setInterval(function(){if(!document.hidden)poll()},4000);
+})();
+</script>
+</body>
+</html>

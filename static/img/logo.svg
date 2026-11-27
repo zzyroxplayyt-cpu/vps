@@ -1,0 +1,14 @@
+<svg viewBox="0 0 300 90" xmlns="http://www.w3.org/2000/svg" aria-label="Tvm-panel logo">
+  <defs>
+    <linearGradient id="znG1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b7fff"/><stop offset="55%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="znG3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5aa9ff"/><stop offset="100%" stop-color="#67e8f9"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="82" height="82" rx="24" fill="url(#znG1)"/>
+  <path d="M18 18h54a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H55v38a4 4 0 0 1-4 4H39a4 4 0 0 1-4-4V36H18a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="#fff"/>
+  <text x="104" y="52" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="700" fill="url(#znG3)">Tvm-panel</text>
+  <text x="106" y="74" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="500" letter-spacing="7" fill="#bfdbfe">CLOUD HOSTING</text>
+</svg>

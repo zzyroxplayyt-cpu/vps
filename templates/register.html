@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Create Account - {{ panel_name }}</title>
+<link rel="icon" type="image/x-icon" href="{{ get_setting('favicon', '/static/img/favicon.ico') }}">
+<link rel="apple-touch-icon" href="{{ get_setting('header_icon', '/static/img/icon.svg') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#ffb000;--gold2:#ffc640;--bg:#050505;--mut:#6d6d6d;--ok:#22c55e}
+html,body{min-height:100%;background:var(--bg);color:#e8e2d2;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(700px 400px at 90% 0%,rgba(255,176,0,.07),transparent 60%),#050505;
+  background-image:linear-gradient(rgba(255,176,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,176,0,.035) 1px,transparent 1px);background-size:44px 44px}
+#pt{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 0 calc(30px + env(safe-area-inset-bottom,0))}
+.term{padding:calc(22px + env(safe-area-inset-top,0)) 22px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.55);font-family:'JetBrains Mono',monospace;font-size:.92rem}
+.dots{display:flex;align-items:center;gap:9px;margin-bottom:22px;color:#4a4a4a;font-size:.85rem}
+.dots i{width:14px;height:14px;border-radius:50%}.dots i:nth-child(1){background:#ef4444}.dots i:nth-child(2){background:#eab308}.dots i:nth-child(3){background:#22c55e}
+.dots span{margin-left:10px;letter-spacing:.04em}
+.tl{height:162px;overflow:hidden;line-height:1.85;position:relative}
+.tl div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;animation:ln .4s ease forwards}
+.tl .c{color:#5b5b5b;font-style:italic}.tl .k{color:var(--ok)}.tl .w{color:var(--gold)}.tl .p b{color:#e8e2d2;font-weight:500}.tl .p{color:var(--gold)}
+@keyframes ln{to{opacity:1}}
+.cur{display:inline-block;width:8px;height:15px;background:var(--gold);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.form{padding:34px 22px 10px}
+h1{font-size:clamp(2.2rem,10vw,3rem);line-height:1.08;font-weight:800;letter-spacing:-.02em;color:#d9d2bd}
+h1 b{color:var(--gold)}
+.sub{color:#6d6d6d;margin:.7rem 0 1.8rem;font-size:1.02rem}
+.alert{display:flex;gap:10px;padding:12px 14px;border-left:3px solid #ef4444;background:rgba(239,68,68,.08);border-radius:6px;margin-bottom:1.2rem;font-size:.92rem;color:#fca5a5}
+.alert.success{border-color:var(--ok);background:rgba(34,197,94,.08);color:#86efac}.alert.warning{border-color:var(--gold);background:rgba(255,176,0,.08);color:#fcd34d}.alert.info{border-color:#38bdf8;background:rgba(56,189,248,.08);color:#7dd3fc}
+.g{margin-bottom:1.5rem}
+label.l{display:block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#7c7c7c;margin-bottom:.35rem;font-weight:600}
+.fld{position:relative;display:flex;align-items:center}
+.fld>i.ic{position:absolute;left:4px;color:#555;font-size:1rem;width:24px;text-align:center;transition:color .2s}
+.fld input[type=text],.fld input[type=email],.fld input[type=password]{width:100%;background:transparent;border:0;border-bottom:2px solid #262626;color:#f1ead6;font:inherit;font-size:1.05rem;padding:.85rem 2.6rem .85rem 2.6rem;outline:none;transition:border-color .2s,box-shadow .2s;border-radius:0}
+.fld input::placeholder{color:#4b4b4b}
+.fld input:focus{border-bottom-color:var(--gold);box-shadow:0 8px 14px -10px rgba(255,176,0,.5)}
+.fld:focus-within>i.ic{color:var(--gold)}
+.eye{position:absolute;right:2px;background:none;border:0;color:#6b6b6b;font-size:1rem;padding:.6rem;cursor:pointer}
+.eye:hover{color:var(--gold)}
+.meter{height:4px;border-radius:4px;background:#1c1c1c;margin-top:.6rem;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#ef4444;transition:width .3s,background .3s}
+.hint{font-size:.82rem;color:#5d5d5d;margin-top:.4rem}
+.terms{display:flex;align-items:flex-start;gap:.7rem;font-size:.93rem;color:#8a8a8a;line-height:1.5;margin-bottom:1.5rem}
+.terms input{width:20px;height:20px;margin-top:2px;accent-color:var(--gold);flex:none}
+.terms a{color:#d9d2bd;text-decoration:underline;text-decoration-color:rgba(255,255,255,.2)}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:.7rem;background:var(--gold);color:#1a1200;border:0;border-radius:6px;padding:1.15rem;font-weight:800;font-size:1.08rem;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.btn:hover{box-shadow:0 0 30px rgba(255,176,0,.4)}.btn:active{transform:scale(.985)}.btn[disabled]{opacity:.7;cursor:wait}
+.or{display:flex;align-items:center;gap:1rem;margin:1.5rem 0 1rem;color:#555;font-size:.8rem;letter-spacing:.2em}.or:before,.or:after{content:"";flex:1;height:1px;background:#222}
+.disc{display:flex;align-items:center;justify-content:center;gap:.6rem;background:#5865F2;color:#fff;border-radius:6px;padding:1rem;font-weight:700;text-decoration:none}
+.foot{text-align:center;margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid #1d1d1d;color:#6d6d6d;font-size:.95rem}
+.foot a{color:var(--gold);text-decoration:none;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.tl div{opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="pt" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="term" aria-hidden="true">
+    <div class="dots"><i></i><i></i><i></i><span>bash — {{ panel_name }}-setup.sh</span></div>
+    <div class="tl" id="tl"></div>
+  </div>
+
+  <div class="form">
+    <h1>Create<br>your <b>account.</b></h1>
+    <p class="sub">Fill in the details below to get started.</p>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert {{ category if category in ['success','warning','info'] else '' }}" role="alert"><i class="fas fa-circle-info" style="margin-top:3px"></i><span>{{ message }}</span></div>
+    {% endfor %}
+
+    <form method="POST" action="{{ url_for('register') }}" id="rf">
+      <div class="g"><label class="l" for="u">Username</label>
+        <div class="fld"><i class="fas fa-user ic"></i><input type="text" id="u" name="username" placeholder="Choose a username" autocomplete="username" required autofocus></div></div>
+
+      <div class="g"><label class="l" for="e">Email</label>
+        <div class="fld"><i class="fas fa-envelope ic"></i><input type="email" id="e" name="email" placeholder="your@email.com" autocomplete="email" required></div></div>
+
+      <div class="g"><label class="l" for="p">Password</label>
+        <div class="fld"><i class="fas fa-lock ic"></i><input type="password" id="p" name="password" placeholder="Create a strong password" autocomplete="new-password" minlength="8" required>
+          <button type="button" class="eye" data-t="p" aria-label="Show password"><i class="fas fa-eye"></i></button></div>
+        <div class="meter"><i id="mb"></i></div><div class="hint" id="mh">Enter a password</div></div>
+
+      <div class="g"><label class="l" for="c">Confirm password</label>
+        <div class="fld"><i class="fas fa-lock ic"></i><input type="password" id="c" name="confirm_password" placeholder="Re-enter your password" autocomplete="new-password" required>
+          <button type="button" class="eye" data-t="c" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
+
+      <label class="terms"><input type="checkbox" name="terms" required><span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</span></label>
+
+      <button type="submit" class="btn" id="rb"><i class="fas fa-arrow-right-to-bracket"></i><span>Create Account</span></button>
+    </form>
+
+    {% if get_setting('discord_auth_enabled', '0') == '1' %}
+    <div class="or">OR</div>
+    <a href="{{ url_for('discord_register') }}" class="disc"><svg width="20" height="20" viewBox="0 0 71 55" fill="none">
+                    <path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.440769 45.4204 0.525289C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.525289C25.5141 0.443589 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="currentColor"/>
+                </svg> {{ get_setting('discord_button_text', 'Continue with Discord') }}</a>
+    {% endif %}
+
+    <div class="foot">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* terminal lines */
+  var L=[['p','$ <b>./{{ panel_name }}-setup.sh --register</b>'],['c','# Initializing registration environment...'],['c','# Checking system requirements...'],['k','✓ All dependencies satisfied'],['k','✓ Secure channel established'],['w','› Awaiting user input <span class="cur"></span>']];
+  var tl=document.getElementById('tl');
+  L.forEach(function(l,i){var d=document.createElement('div');d.className=l[0];d.innerHTML=l[1];d.style.animationDelay=(.3+i*.55)+'s';tl.appendChild(d)});
+
+  /* gold particles */
+  var cv=document.getElementById('pt'),x=cv.getContext('2d'),W,H,P=[],dpr=Math.min(devicePixelRatio||1,1.5),raf,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);P=[];for(var i=0;i<Math.min(45,W*H/20000);i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.6,v:.06+Math.random()*.22,p:Math.random()*6.28})}
+  function draw(t){x.clearRect(0,0,W,H);for(var i=0;i<P.length;i++){var q=P[i];q.y-=q.v;if(q.y<-5){q.y=H+5;q.x=Math.random()*W}x.fillStyle='rgba(255,176,0,'+(.12+.3*(.5+.5*Math.sin(t/1000+q.p)))+')';x.beginPath();x.arc(q.x,q.y,q.r,0,6.283);x.fill()}if(!reduce)raf=requestAnimationFrame(draw)}
+  size();addEventListener('resize',size);raf=requestAnimationFrame(draw);
+
+  /* show/hide password */
+  [].forEach.call(document.querySelectorAll('.eye'),function(b){b.addEventListener('click',function(){
+    var i=document.getElementById(b.getAttribute('data-t')),s=i.type==='password';i.type=s?'text':'password';
+    b.innerHTML='<i class="fas '+(s?'fa-eye-slash':'fa-eye')+'"></i>';b.setAttribute('aria-label',s?'Hide password':'Show password')})});
+
+  /* strength meter */
+  var p=document.getElementById('p'),c=document.getElementById('c'),mb=document.getElementById('mb'),mh=document.getElementById('mh');
+  p.addEventListener('input',function(){var v=p.value,s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+    if(!v){mb.style.width='0';mh.textContent='Enter a password';return}
+    var lv=[['Too weak','#ef4444'],['Weak','#ef4444'],['Fair','#f59e0b'],['Good','#eab308'],['Strong','#22c55e'],['Very strong','#22c55e']][s];
+    mb.style.width=Math.max(12,s*20)+'%';mb.style.background=lv[1];mh.textContent=lv[0]+(v.length<8?' · min 8 characters':'');chk()});
+  function chk(){c.setCustomValidity(c.value&&c.value!==p.value?'Passwords do not match':'')}
+  c.addEventListener('input',chk);
+
+  /* loading state */
+  var f=document.getElementById('rf'),b=document.getElementById('rb');
+  f.addEventListener('submit',function(){if(!f.checkValidity())return;setTimeout(function(){b.setAttribute('disabled','disabled');b.querySelector('span').textContent='Creating account...'},0)});
+  addEventListener('pageshow',function(){b.removeAttribute('disabled');b.querySelector('span').textContent='Create Account'});
+})();
+</script>
+</body>
+</html>

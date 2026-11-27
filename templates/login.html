@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0e">
+<title>Login - {{ panel_name }}</title>
+<link rel="icon" type="image/x-icon" href="{{ get_setting('favicon', '/static/img/favicon.ico') }}">
+<link rel="apple-touch-icon" href="{{ get_setting('header_icon', '/static/img/icon.svg') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--r:#e11d48;--r2:#fb7185;--rd:#9f1239;--bg:#0b0b0e}
+html,body{min-height:100%;background:var(--bg);color:#e5e5ea;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(600px 400px at 50% 22%,rgba(225,29,72,.14),transparent 65%),repeating-linear-gradient(135deg,rgba(225,29,72,.05) 0 1px,transparent 1px 16px),#0b0b0e;overflow-x:hidden}
+.dots{position:fixed;inset:0;pointer-events:none;z-index:0}
+.dots i{position:absolute;border-radius:50%;background:var(--r);box-shadow:0 0 10px var(--r);animation:fl 8s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-22px);opacity:1}}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0)) 22px calc(28px + env(safe-area-inset-bottom,0))}
+.orbit{position:relative;width:min(340px,86vw);height:min(340px,86vw);margin:0 auto}
+.orbit>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.o1{width:92%;height:92%;border-radius:50%;border:1px dashed rgba(225,29,72,.4);animation:sp 40s linear infinite}
+.o2{width:68%;height:68%;border-radius:50%;border:1px solid rgba(225,29,72,.35);animation:sp 26s linear infinite reverse}
+.o3{width:46%;height:46%;border:2px solid var(--r);transform:translate(-50%,-50%) rotate(45deg)!important;box-shadow:0 0 28px rgba(225,29,72,.45),inset 0 0 22px rgba(225,29,72,.2);animation:pu 3.5s ease-in-out infinite}
+@keyframes sp{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes pu{50%{box-shadow:0 0 44px rgba(225,29,72,.7),inset 0 0 30px rgba(225,29,72,.3)}}
+.nm{font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(1.4rem,7.6vw,2rem);letter-spacing:.02em;background:linear-gradient(180deg,#fff,#fb7185 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.tg{margin-top:70px!important;letter-spacing:.5em;font-size:.72rem;color:rgba(225,29,72,.55);white-space:nowrap}
+.win{position:relative;margin-top:6px;background:#121216;border:1px solid rgba(225,29,72,.22);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.win:after{content:"";position:absolute;right:-9px;top:14px;bottom:-10px;width:9px;background:linear-gradient(180deg,rgba(225,29,72,.28),rgba(225,29,72,.05))}
+.wb{display:flex;align-items:center;gap:9px;padding:15px 18px;background:#17171c;border-bottom:1px solid rgba(225,29,72,.18)}
+.wb i{width:14px;height:14px;border-radius:50%}.wb i:nth-child(1){background:#ef4444}.wb i:nth-child(2){background:#eab308}.wb i:nth-child(3){background:#22c55e}
+.wb span{margin-left:10px;color:#6b6b75;font-size:.85rem}
+.bd{padding:26px 22px 24px}
+h1{font-size:1.65rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px}
+h1 i{color:var(--r);font-size:1.1rem}
+.sub{margin:.55rem 0 1.4rem;color:#7c7c86;font-size:.95rem}.sub b{color:var(--r2);font-weight:500}
+.alert{display:flex;gap:12px;align-items:center;padding:14px 16px;border-left:3px solid var(--r2);background:#1b1a1f;margin-bottom:1.3rem;font-size:.95rem;color:#f1f1f4}
+.alert:before{content:"";width:22px;height:22px;border-radius:50%;background:#fecdd3;flex:none}
+.alert.success{border-color:#22c55e}.alert.success:before{background:#bbf7d0}.alert.warning{border-color:#eab308}.alert.warning:before{background:#fde68a}.alert.info{border-color:#38bdf8}.alert.info:before{background:#bae6fd}
+.lb{display:block;font-size:.8rem;letter-spacing:.12em;color:#6f6f79;margin:.9rem 0 .5rem;text-transform:uppercase;font-weight:700}
+.lb:before{content:"$ ";color:#5a5a64}
+.fld{position:relative;display:flex;align-items:center;background:#0c0c10;border:1px solid #26212a;transition:border-color .2s,box-shadow .2s}
+.fld:focus-within{border-color:var(--r);box-shadow:0 0 0 3px rgba(225,29,72,.18)}
+.fld>i.ic{color:var(--r2);width:46px;text-align:center;font-size:.95rem}
+.fld input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f4f4f6;font:inherit;font-size:1rem;padding:1.05rem .6rem 1.05rem 0}
+.fld input::placeholder{color:#44444d}
+.eye{background:none;border:0;color:#7a7a84;padding:.9rem 1rem;cursor:pointer;font-size:1rem}.eye:hover{color:var(--r2)}
+.row{display:flex;justify-content:space-between;align-items:center;margin:1.3rem 0 1.4rem;font-size:.95rem;color:#8a8a94}
+.row label{display:flex;align-items:center;gap:.7rem;cursor:pointer}.row input{width:20px;height:20px;accent-color:var(--r)}
+.row a{color:var(--r2);text-decoration:none}.row a:hover{text-decoration:underline}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:.8rem;background:var(--r);color:#fff;border:0;border-bottom:5px solid var(--rd);font:inherit;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding:1.15rem;cursor:pointer;transition:transform .1s,border-bottom-width .1s,box-shadow .2s}
+.btn:hover{box-shadow:0 0 28px rgba(225,29,72,.5)}.btn:active{transform:translateY(3px);border-bottom-width:2px}.btn[disabled]{opacity:.7;cursor:wait}
+.or{display:flex;align-items:center;gap:1rem;margin:1.4rem 0 1rem;color:#55555f;font-size:.8rem;letter-spacing:.2em}.or:before,.or:after{content:"";flex:1;height:1px;background:#25252c}
+.disc{display:flex;align-items:center;justify-content:center;gap:.6rem;background:#5865F2;color:#fff;padding:1rem;font-weight:700;text-decoration:none;font-size:.95rem}
+.ft{text-align:center;margin-top:1.5rem;color:#6a6a74;font-size:.92rem}.ft a{color:var(--r2);text-decoration:none}.ft a:hover{text-decoration:underline}
+.shake{animation:sh .5s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="orbit" aria-hidden="true">
+    <div class="o1"></div><div class="o2"></div><div class="o3"></div>
+    <div class="nm">{{ panel_name }}</div>
+    <div class="tg">VPS . CONTROL</div>
+  </div>
+
+  <div class="win" id="card">
+    <div class="wb"><i></i><i></i><i></i><span>auth/login.exe</span></div>
+    <div class="bd">
+      <h1><i class="fas fa-angle-right"></i>sign_in</h1>
+      <p class="sub">Access <b>{{ panel_name }}</b> dashboard</p>
+
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert {{ category if category in ['success','warning','info'] else '' }}" role="alert"><span>{{ message }}</span></div>
+      {% endfor %}
+
+      <form method="POST" action="{{ url_for('login') }}" id="lf">
+        <label class="lb" for="u">Username / Email</label>
+        <div class="fld"><i class="fas fa-user ic"></i><input type="text" id="u" name="username" placeholder="username or email" autocomplete="username" required autofocus></div>
+
+        <label class="lb" for="p">Password</label>
+        <div class="fld"><i class="fas fa-lock ic"></i><input type="password" id="p" name="password" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" class="eye" id="eye" aria-label="Show password"><i class="fas fa-eye"></i></button></div>
+
+        <div class="row">
+          <label><input type="checkbox" name="remember"><span># remember_me</span></label>
+          <a href="{{ url_for('forgot_password') }}">forgot?</a>
+        </div>
+
+        <button type="submit" class="btn" id="lb"><i class="fas fa-arrow-right"></i><span>Authenticate</span></button>
+      </form>
+
+      {% if get_setting('discord_auth_enabled', '0') == '1' %}
+      <div class="or">OR</div>
+      <a href="{{ url_for('discord_login') }}" class="disc"><svg width="20" height="20" viewBox="0 0 71 55" fill="none">
+                    <path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.440769 45.4204 0.525289C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.525289C25.5141 0.443589 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z" fill="currentColor"/>
+                </svg> {{ get_setting('discord_button_text', 'Continue with Discord') }}</a>
+      {% endif %}
+
+      {% if get_setting('registration_enabled', '1') == '1' %}
+      <div class="ft">no_account? <a href="{{ url_for('register') }}">register_here</a></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var d=document.getElementById('dots');
+  for(var i=0;i<16;i++){var e=document.createElement('i'),s=2+Math.random()*4;e.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+s+'px;height:'+s+'px;animation-delay:'+(-Math.random()*8)+'s;animation-duration:'+(6+Math.random()*6)+'s';d.appendChild(e)}
+  var eye=document.getElementById('eye'),p=document.getElementById('p');
+  eye.addEventListener('click',function(){var s=p.type==='password';p.type=s?'text':'password';eye.innerHTML='<i class="fas '+(s?'fa-eye-slash':'fa-eye')+'"></i>';eye.setAttribute('aria-label',s?'Hide password':'Show password');p.focus()});
+  var f=document.getElementById('lf'),b=document.getElementById('lb');
+  f.addEventListener('submit',function(){b.querySelector('span').textContent='Authenticating...';setTimeout(function(){b.setAttribute('disabled','disabled')},0)});
+  addEventListener('pageshow',function(){b.removeAttribute('disabled');b.querySelector('span').textContent='Authenticate'});
+  if(document.querySelector('.alert:not(.success):not(.info)')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var c=document.getElementById('card');c.classList.add('shake');setTimeout(function(){c.classList.remove('shake')},600)}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Discord Bot - {{ panel_name }}{% endblock %}
+
+{% block header_title %}Discord Bot{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumb">
+    <a href="{{ url_for('dashboard') }}" class="breadcrumb-item">Dashboard</a>
+    <span class="breadcrumb-separator"><i class="fas fa-chevron-right"></i></span>
+    <a href="{{ url_for('admin_dashboard') }}" class="breadcrumb-item">Admin</a>
+    <span class="breadcrumb-separator"><i class="fas fa-chevron-right"></i></span>
+    <span class="breadcrumb-item active">Discord Bot</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fab fa-discord"></i> Bot status</h3>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span id="botDot" class="status-dot {{ 'running' if running else 'stopped' }}"></span>
+            <strong id="botState">{{ 'Running' if running else 'Stopped' }}</strong>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">
+                Members can deploy and manage VPS from Discord instead of the web panel.
+            </span>
+        </div>
+        <form method="POST" action="{{ url_for('admin_bot') }}" style="display: flex; gap: 0.5rem;">
+            <button type="submit" name="action" value="start" class="btn btn-success"><i class="fas fa-play"></i> {{ 'Restart' if running else 'Start' }}</button>
+            {% if running %}
+            <button type="submit" name="action" value="stop" class="btn btn-danger"><i class="fas fa-stop"></i> Stop</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('admin_bot') }}">
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-key"></i> Bot account</h3>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Bot engine</label>
+            <select name="bot_engine" class="form-control">
+                <option value="custom" {% if settings.bot_engine != 'builtin' %}selected{% endif %} {% if not has_custom_bot %}disabled{% endif %}>Custom bot (bot.py) - manages LXC directly, prefix commands</option>
+                <option value="builtin" {% if settings.bot_engine == 'builtin' or not has_custom_bot %}selected{% endif %}>Panel bot (discord_bot.py) - slash commands, VPS show up in this panel</option>
+            </select>
+            <small style="color: var(--text-muted);">The custom bot keeps its own database (<code>vps.db</code>), so VPS it creates are <strong>not</strong> listed in this panel. The panel bot uses the panel's own database.</small>
+        </div>
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label">Command prefix (custom bot)</label>
+                <input type="text" name="bot_prefix" class="form-control" maxlength="5" value="{{ settings.bot_prefix or '!' }}" placeholder="!">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Server IP shown to users (custom bot)</label>
+                <input type="text" name="bot_server_ip" class="form-control" value="{{ settings.bot_server_ip }}" placeholder="e.g. 203.0.113.10">
+                <small style="color: var(--text-muted);">Used for the SSH details the bot sends. Leave empty to keep 127.0.0.1.</small>
+            </div>
+        </div>
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label">Discord bot token</label>
+                <input type="password" name="bot_token" class="form-control" autocomplete="off"
+                       placeholder="{{ 'Saved (' ~ token_hint ~ ') - leave empty to keep it' if token_hint else 'Paste your bot token here' }}">
+                <small style="color: var(--text-muted);">Get it from discord.com/developers &rarr; your application &rarr; Bot &rarr; Reset Token. It is stored on this server only and never shown again.</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Bot name</label>
+                <input type="text" name="bot_name" class="form-control" maxlength="32" value="{{ settings.bot_name }}" placeholder="Tvm-panel Bot">
+                <small style="color: var(--text-muted);">Applied when the bot starts. Discord allows only a few name changes per hour.</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Main admin (Discord user ID)</label>
+                <input type="text" name="bot_main_admin_id" class="form-control" inputmode="numeric" value="{{ settings.bot_main_admin_id }}" placeholder="e.g. 123456789012345678">
+                <small style="color: var(--text-muted);">Discord &rarr; Settings &rarr; Advanced &rarr; Developer Mode, then right-click your profile &rarr; Copy User ID. The main admin controls everything, including <code>/addadmin</code>.</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Extra bot admins (optional)</label>
+                <input type="text" name="bot_extra_admins" class="form-control" value="{{ settings.bot_extra_admins }}" placeholder="IDs separated by commas">
+                <small style="color: var(--text-muted);">These users can manage every VPS. The main admin can also add them in Discord with <code>/addadmin</code>.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-server"></i> Deploying from Discord</h3>
+        </div>
+        <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" name="bot_allow_user_deploy" style="accent-color: var(--accent-primary);" {% if settings.bot_allow_user_deploy == '1' %}checked{% endif %}>
+                <span>Let members run <code>/deploy</code> (admins can always deploy)</span>
+            </label>
+        </div>
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label class="form-label">Max RAM per VPS for members (GB)</label>
+                <input type="number" min="1" name="bot_user_max_ram" class="form-control" value="{{ settings.bot_user_max_ram or 4 }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Max CPU cores per VPS for members</label>
+                <input type="number" min="1" name="bot_user_max_cpu" class="form-control" value="{{ settings.bot_user_max_cpu or 2 }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Max disk per VPS for members (GB)</label>
+                <input type="number" min="1" name="bot_user_max_storage" class="form-control" value="{{ settings.bot_user_max_storage or 20 }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Deploy on node</label>
+                <select name="bot_default_node_id" class="form-control">
+                    <option value="">Automatic (node with most free slots)</option>
+                    {% for n in nodes %}
+                    <option value="{{ n.id }}" {% if settings.bot_default_node_id == (n.id|string) %}selected{% endif %}>{{ n.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" name="bot_enabled" style="accent-color: var(--accent-primary);" {% if settings.bot_enabled == '1' %}checked{% endif %}>
+                <span>Start the bot automatically when the panel starts</span>
+            </label>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="submit" name="action" value="save" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+            <button type="submit" name="action" value="save_start" class="btn btn-success"><i class="fas fa-rocket"></i> Save &amp; (re)start bot</button>
+        </div>
+    </div>
+</form>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-terminal"></i> Bot log</h3>
+    </div>
+    <pre id="botLog" style="max-height: 320px; overflow: auto; background: var(--bg-inset); padding: 0.8rem; border-radius: 6px; white-space: pre-wrap;">{{ log_text }}</pre>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-circle-info"></i> Setup</h3>
+    </div>
+    <ol style="padding-left: 1.2rem; line-height: 1.8;">
+        <li>Create an application at <strong>discord.com/developers</strong>, open <em>Bot</em>, copy the token.</li>
+        <li>Invite it with <em>OAuth2 &rarr; URL Generator</em>: scopes <code>bot</code> and <code>applications.commands</code>.</li>
+        <li>In the Bot tab also switch on <strong>Message Content Intent</strong> and <strong>Server Members Intent</strong> (the custom bot needs both).</li>
+        <li>Paste the token and your Discord user ID above, then press <strong>Save &amp; (re)start bot</strong>.</li>
+        <li>Panel bot: type <code>/help</code> (members use <code>/register</code> then <code>/deploy</code>). Custom bot: type your prefix + <code>help</code>, e.g. <code>!help</code>.</li>
+    </ol>
+</div>
+
+<script>
+(function () {
+    var logEl = document.getElementById('botLog');
+    logEl.scrollTop = logEl.scrollHeight;
+    function refresh() {
+        fetch('{{ url_for("admin_bot_log") }}', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var atBottom = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 20;
+                logEl.textContent = d.log;
+                if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+                document.getElementById('botState').textContent = d.running ? 'Running' : 'Stopped';
+                document.getElementById('botDot').className = 'status-dot ' + (d.running ? 'running' : 'stopped');
+            }).catch(function () {});
+    }
+    setInterval(refresh, 5000);
+})();
+</script>
+{% endblock %}

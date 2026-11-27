@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - {{ panel_name }}{% endblock %}
+{% block header_title %}My Orders{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumb">
+    <a href="{{ url_for('dashboard') }}" class="breadcrumb-item">Dashboard</a>
+    <span class="breadcrumb-separator"><i class="fas fa-chevron-right"></i></span>
+    <a href="{{ url_for('shop') }}" class="breadcrumb-item">Shop</a>
+    <span class="breadcrumb-separator"><i class="fas fa-chevron-right"></i></span>
+    <span class="breadcrumb-item active">My Orders</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+  .so-top { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.2rem; }
+  .so-top h2 { font-family:'Orbitron','Space Grotesk',sans-serif; font-size:clamp(1.3rem,4.5vw,1.8rem); margin:0; }
+  .so-banner { padding:.95rem 1.1rem; border-radius:14px; margin-bottom:1.1rem; border:1px solid rgba(var(--z2-rgb),.35); background:rgba(var(--z1-rgb),.08); color:var(--text-secondary); white-space:pre-line; line-height:1.55; }
+  .so-list { display:grid; gap:.9rem; }
+  .so-card { padding:1.1rem 1.2rem; border-radius:16px; background:linear-gradient(160deg,rgba(var(--s1-rgb),.8),rgba(var(--s2-rgb),.85)); border:1px solid rgba(var(--z1-rgb),.26); }
+  .so-row { display:flex; justify-content:space-between; align-items:center; gap:.8rem; flex-wrap:wrap; }
+  .so-name { font-weight:700; font-size:1.05rem; } .so-id { color:var(--text-muted); font-size:.8rem; margin-left:.4rem; }
+  .so-price { color:var(--z2); font-weight:700; }
+  .so-meta { color:var(--text-muted); font-size:.8rem; margin-top:.4rem; }
+  .so-note { margin-top:.7rem; padding:.6rem .8rem; border-left:3px solid var(--z2); background:rgba(var(--z1-rgb),.08); border-radius:6px; font-size:.88rem; color:var(--text-secondary); }
+  .so-acts { display:flex; gap:.6rem; margin-top:.9rem; flex-wrap:wrap; }
+  .pill { padding:.28rem .75rem; border-radius:999px; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; border:1px solid; }
+  .pill.pending { color:#fbbf24; border-color:rgba(251,191,36,.5); background:rgba(251,191,36,.1); }
+  .pill.approved { color:var(--zl); border-color:var(--z2); background:rgba(var(--z1-rgb),.15); }
+  .pill.completed { color:#4ade80; border-color:rgba(74,222,128,.5); background:rgba(74,222,128,.1); }
+  .pill.rejected, .pill.cancelled { color:#f87171; border-color:rgba(248,113,113,.5); background:rgba(248,113,113,.1); }
+  .so-empty { text-align:center; padding:3rem 1rem; border:1px dashed rgba(var(--z1-rgb),.35); border-radius:18px; color:var(--text-muted); }
+</style>
+
+<div class="so-top">
+  <h2><i class="fas fa-receipt" style="color:var(--z2);margin-right:.5rem"></i>My Orders</h2>
+  <a href="{{ url_for('shop') }}" class="btn btn-primary"><i class="fas fa-store"></i> Back to Shop</a>
+</div>
+
+{% if payment_info %}<div class="so-banner"><i class="fas fa-circle-info" style="color:var(--z2);margin-right:.5rem"></i>{{ payment_info }}</div>{% endif %}
+
+{% if orders %}
+<div class="so-list">
+  {% for o in orders %}
+  <div class="so-card">
+    <div class="so-row">
+      <div><span class="so-name">{{ o.product_name }}</span><span class="so-id">#{{ o.id }}</span></div>
+      <span class="pill {{ o.status }}">{{ o.status }}</span>
+    </div>
+    <div class="so-row" style="margin-top:.4rem">
+      <span class="so-price">{{ o.price }}{% if o.coupon_code %} <small>({{ o.coupon_code }}: {{ o.discount }})</small>{% endif %}</span>
+      <span class="so-meta">{{ (o.created_at or '')[:16].replace('T',' ') }}</span>
+    </div>
+    {% if o.note %}<div class="so-note"><b>Your note:</b> {{ o.note }}</div>{% endif %}
+    {% if o.admin_note %}<div class="so-note"><b>Admin:</b> {{ o.admin_note }}</div>{% endif %}
+    {% if o.status in ['pending', 'approved'] or o.status == 'pending' %}
+    <div class="so-acts">
+      {% if o.buy_url and o.status in ['pending', 'approved'] %}
+      <a class="btn btn-primary" href="{{ o.buy_url }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-credit-card"></i> Pay now</a>
+      {% endif %}
+      {% if o.status == 'pending' %}
+      <form method="POST" action="{{ url_for('shop_order_cancel', oid=o.id) }}" onsubmit="return confirm('Cancel this order?')">
+        <button class="btn btn-outline" type="submit"><i class="fas fa-xmark"></i> Cancel order</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="so-empty"><i class="fas fa-receipt" style="font-size:2rem;color:var(--z2);display:block;margin-bottom:.8rem"></i>You have not placed any orders yet.</div>
+{% endif %}
+{% endblock %}
